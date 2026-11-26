@@ -184,7 +184,10 @@ def wait_for_documents(search_client, expected, timeout_seconds=30):
     while True:
         count = search_client.get_document_count()
 
-        if count >= expected or time.time() > deadline:
+        all_documents_searchable = count >= expected
+        timed_out = time.time() > deadline
+
+        if all_documents_searchable or timed_out:
             print(f"Searchable documents: {count}/{expected}")
             return count
 
