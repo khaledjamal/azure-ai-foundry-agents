@@ -82,6 +82,8 @@ from azure.search.documents.indexes.models import (
 from workshop_utils import http_log
 from workshop_utils.settings import load_env
 
+# "af" = Microsoft Agent Framework; the Semantic Kernel lab uses "sk", so the two
+# labs never delete each other's index or agent.
 INDEX_NAME = "fitness-af-index"
 AGENT_NAME = "fitness-af-agent"
 

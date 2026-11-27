@@ -65,6 +65,8 @@ from semantic_kernel.functions import kernel_function
 from workshop_utils import http_log
 from workshop_utils.settings import load_env
 
+# "sk" = Semantic Kernel; the Microsoft Agent Framework lab uses "af", so the two
+# labs never delete each other's index or agent.
 INDEX_NAME = "fitness-sk-index"
 AGENT_NAME = "fitness-sk-agent"
 
