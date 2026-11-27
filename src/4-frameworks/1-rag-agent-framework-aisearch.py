@@ -211,9 +211,11 @@ def make_find_items_under(search_client):
         """Find fitness products whose price is at or below a maximum price,
         optionally in one category (Strength, Flexibility or Cardio). Use it
         whenever the user gives a budget or price limit."""
-        category_filter = f" and Category eq '{escape_quotes_for_search_filter(category)}'" if category else ""
+        price_filter = f"Price le {max_price}"
+        category_filter = f"Category eq '{escape_quotes_for_search_filter(category)}'" if category else None
+        filter_expression = f"{price_filter} and {category_filter}" if category else price_filter
 
-        matches = await search_products(f"Price le {max_price}{category_filter}")
+        matches = await search_products(filter_expression)
         print(f"  [tool] find_items_under(max_price={max_price}, category={category}) -> {len(matches)} item(s)")
 
         if matches:
@@ -222,7 +224,7 @@ def make_find_items_under(search_client):
         answer = f"No products cost ${max_price:.2f} or less" + (f" in category {category}." if category else ".")
 
         if category:
-            cheapest = await search_products(category_filter.removeprefix(" and "), top=1)
+            cheapest = await search_products(category_filter, top=1)
             if cheapest:
                 answer += f" Cheapest product in {category}: {cheapest[0]}"
 

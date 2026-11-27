@@ -206,9 +206,11 @@ class FitnessCatalogPlugin:
         max_price: Annotated[float, "Maximum price in US dollars"],
         category: Annotated[str | None, "Product category, or empty for all categories"] = None,
     ) -> Annotated[str, "Matching products with their prices"]:
-        category_filter = f" and Category eq '{escape_quotes_for_search_filter(category)}'" if category else ""
+        price_filter = f"Price le {max_price}"
+        category_filter = f"Category eq '{escape_quotes_for_search_filter(category)}'" if category else None
+        filter_expression = f"{price_filter} and {category_filter}" if category else price_filter
 
-        matches = await self._search_products(f"Price le {max_price}{category_filter}")
+        matches = await self._search_products(filter_expression)
         print(f"  [plugin] find_items_under(max_price={max_price}, category={category}) -> {len(matches)} item(s)")
 
         if matches:
@@ -217,7 +219,7 @@ class FitnessCatalogPlugin:
         answer = f"No products cost ${max_price:.2f} or less" + (f" in category {category}." if category else ".")
 
         if category:
-            cheapest = await self._search_products(category_filter.removeprefix(" and "), top=1)
+            cheapest = await self._search_products(category_filter, top=1)
             if cheapest:
                 answer += f" Cheapest product in {category}: {cheapest[0]}"
 

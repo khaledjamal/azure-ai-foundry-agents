@@ -329,9 +329,11 @@ def make_find_items_under(search_client):
         :param category: Product category, or empty for all categories.
         :return: Matching products with their prices.
         """  # noqa: W505 - the agent gets this docstring as the tool description
-        category_filter = f" and Category eq '{escape_quotes_for_search_filter(category)}'" if category else ""
+        price_filter = f"Price le {max_price}"
+        category_filter = f"Category eq '{escape_quotes_for_search_filter(category)}'" if category else None
+        filter_expression = f"{price_filter} and {category_filter}" if category else price_filter
 
-        matches = search_products(f"Price le {max_price}{category_filter}")
+        matches = search_products(filter_expression)
         print(f"  [function] find_items_under(max_price={max_price}, category={category}) -> {len(matches)} item(s)")
 
         if matches:
@@ -340,7 +342,7 @@ def make_find_items_under(search_client):
         answer = f"No products cost ${max_price:.2f} or less" + (f" in category {category}." if category else ".")
 
         if category:
-            cheapest = search_products(category_filter.removeprefix(" and "), top=1)
+            cheapest = search_products(category_filter, top=1)
             if cheapest:
                 answer += f" Cheapest product in {category}: {cheapest[0]}"
 
