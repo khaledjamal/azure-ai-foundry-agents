@@ -54,6 +54,17 @@ from workshop_utils.settings import load_env
 COGNITIVE_SERVICES_SCOPE = "https://cognitiveservices.azure.com/.default"
 USER_QUERY = "I'm very busy but want to stay fit. What quick exercises can I do?"
 TOP_TIPS = 3
+RETRIEVER_SYSTEM_MESSAGE = (
+    "You are a smart retrieval agent. Your task is to fetch relevant fitness "
+    "and health tips for the user's question. Call the tool 'retrieve_tips' "
+    "once with the user's question."
+)
+RESPONDER_SYSTEM_MESSAGE = (
+    "You are a friendly fitness coach. Craft a fun and engaging response to "
+    "the user's question using only the health tips the RetrieverAgent "
+    "provided, and name each tip's source. Do not add exercises, tips or facts "
+    "that are not in those tips. Say briefly that this is not medical advice."
+)
 
 HEALTH_TIPS = [
     {"id": "tip1", "content": "Do a 10-minute HIIT workout to boost your metabolism.", "source": "Fitness Guru"},
@@ -174,23 +185,15 @@ def create_clients():
 def create_team(model_client, retrieve_tips):
     retriever = AssistantAgent(
         name="RetrieverAgent",
-        system_message=(
-            "You are a smart retrieval agent. Your task is to fetch relevant fitness "
-            "and health tips for the user's question. Call the tool 'retrieve_tips' "
-            "once with the user's question."
-        ),
+        system_message=RETRIEVER_SYSTEM_MESSAGE,
         model_client=model_client,
         tools=[retrieve_tips],
         reflect_on_tool_use=False,  # pass the retrieved tips on word for word
     )
+
     responder = AssistantAgent(
         name="ResponderAgent",
-        system_message=(
-            "You are a friendly fitness coach. Craft a fun and engaging response to "
-            "the user's question using only the health tips the RetrieverAgent "
-            "provided, and name each tip's source. Do not add exercises, tips or facts "
-            "that are not in those tips. Say briefly that this is not medical advice."
-        ),
+        system_message=RESPONDER_SYSTEM_MESSAGE,
         model_client=model_client,
     )
 

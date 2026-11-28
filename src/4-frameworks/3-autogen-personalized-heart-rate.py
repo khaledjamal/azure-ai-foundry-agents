@@ -72,6 +72,19 @@ RETRIEVE_PERSONALIZED_TIPS_DESCRIPTION = (
     "Return the user's hourly heart-rate summary from yesterday plus the wellness tips "
     "closest in meaning to the question."
 )
+RETRIEVER_SYSTEM_MESSAGE = (
+    "You are a retrieval agent. Call the tool 'retrieve_personalized_tips' once with the user's question."
+)
+RESPONDER_SYSTEM_MESSAGE = (
+    "You are a friendly wellness coach. Plan the user's day using only the "
+    "hourly heart-rate summary and the wellness tips provided: suggest "
+    "workouts in the most active hours and calm breaks in the calmest hours, "
+    "and name the source of each tip you use. Do not add tips or advice that "
+    "are not in the list. Suggest activities from this app's list: walking, "
+    "running, cycling, swimming, strength training and stretching. This is a "
+    "wellness demo: do not assess health risks, diagnose, or interpret heart "
+    "rate as a medical sign, and say it is not medical advice."
+)
 
 HEALTH_TIPS = [
     {"id": "tip1", "content": "Do a 10-minute HIIT workout to boost your metabolism.", "source": "Fitness Guru"},
@@ -273,25 +286,15 @@ def create_clients():
 def create_team(model_client, retrieve_personalized_tips):
     retriever = AssistantAgent(
         name="PersonalizedRetrieverAgent",
-        system_message=(
-            "You are a retrieval agent. Call the tool 'retrieve_personalized_tips' once with the user's question."
-        ),
+        system_message=RETRIEVER_SYSTEM_MESSAGE,
         model_client=model_client,
         tools=[retrieve_personalized_tips],
         reflect_on_tool_use=False,  # pass the summary and tips on word for word
     )
+
     responder = AssistantAgent(
         name="PersonalizedResponderAgent",
-        system_message=(
-            "You are a friendly wellness coach. Plan the user's day using only the "
-            "hourly heart-rate summary and the wellness tips provided: suggest "
-            "workouts in the most active hours and calm breaks in the calmest hours, "
-            "and name the source of each tip you use. Do not add tips or advice that "
-            "are not in the list. Suggest activities from this app's list: walking, "
-            "running, cycling, swimming, strength training and stretching. This is a "
-            "wellness demo: do not assess health risks, diagnose, or interpret heart "
-            "rate as a medical sign, and say it is not medical advice."
-        ),
+        system_message=RESPONDER_SYSTEM_MESSAGE,
         model_client=model_client,
     )
 
