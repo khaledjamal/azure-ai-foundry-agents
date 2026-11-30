@@ -67,6 +67,7 @@ DATA_FILE = Path(__file__).resolve().parent / "example-data" / "20250417_health_
 TIMEZONE_OFFSET_SECONDS = 5 * 60 * 60  # same shift to local time as the notebook
 USER_QUERY = "Plan my day: when is a good time for a workout, and when should I take a calm break?"
 TOP_TIPS = 3
+RESPONDER_AGENT_NAME = "PersonalizedResponderAgent"
 # The agent gets this text as the tool description.
 RETRIEVE_PERSONALIZED_TIPS_DESCRIPTION = (
     "Return the user's hourly heart-rate summary from yesterday plus the wellness tips "
@@ -258,14 +259,14 @@ def create_clients():
     print(f"Chat deployment:       {deployment} (API version {api_version})")
     print(f"Embedding deployment:  {embedding_deployment}")
 
-    model_client = AzureOpenAIChatCompletionClient(
+    chat_model_client = AzureOpenAIChatCompletionClient(
         azure_deployment=deployment,
         model=deployment,  # AutoGen looks up the model's capabilities (e.g. tool calling) by this name
         azure_endpoint=endpoint,
         api_version=api_version,
         azure_ad_token_provider=token_provider,
     )
-    openai_client = AzureOpenAI(
+    embedding_client = AzureOpenAI(
         azure_endpoint=endpoint,
         api_version=api_version,
         azure_ad_token_provider=token_provider,
@@ -277,28 +278,28 @@ def create_clients():
             f"the vectors of {len(texts)} text(s), starting with: {texts[0][:60]}"
         )
 
-        response = openai_client.embeddings.create(model=embedding_deployment, input=texts)
+        response = embedding_client.embeddings.create(model=embedding_deployment, input=texts)
         return [item.embedding for item in response.data]
 
-    return model_client, embed
+    return chat_model_client, embed
 
 
-def create_team(model_client, retrieve_personalized_tips):
+def create_team(chat_model_client, retrieve_personalized_tips):
     retriever = AssistantAgent(
         name="PersonalizedRetrieverAgent",
         system_message=RETRIEVER_SYSTEM_MESSAGE,
-        model_client=model_client,
+        model_client=chat_model_client,
         tools=[retrieve_personalized_tips],
         reflect_on_tool_use=False,  # pass the summary and tips on word for word
     )
 
     responder = AssistantAgent(
-        name="PersonalizedResponderAgent",
+        name=RESPONDER_AGENT_NAME,
         system_message=RESPONDER_SYSTEM_MESSAGE,
-        model_client=model_client,
+        model_client=chat_model_client,
     )
 
-    termination = SourceMatchTermination(["PersonalizedResponderAgent"]) | MaxMessageTermination(8)
+    termination = SourceMatchTermination([RESPONDER_AGENT_NAME]) | MaxMessageTermination(8)
 
     return RoundRobinGroupChat([retriever, responder], termination_condition=termination)
 
@@ -340,6 +341,20 @@ async def run_query(team):
     return result
 
 
+def responder_answered(result):
+    """Return whether the PersonalizedResponderAgent wrote the last message of the run.
+
+    - SourceMatchTermination stops the team as soon as the PersonalizedResponderAgent
+      speaks, so its message is the last one when the run went as planned.
+    - Another agent spoke last when MaxMessageTermination(8) stopped the run first;
+      result is None when the stream ended without a TaskResult.
+    """
+    if result is None or not result.messages:
+        return False
+
+    return result.messages[-1].source == RESPONDER_AGENT_NAME
+
+
 async def main():
     parser = argparse.ArgumentParser(description="AutoGen personalized heart-rate lab (reduced)")
     parser.add_argument("--output-dir", default=".", help="folder for the chart (default: current folder)")
@@ -357,25 +372,24 @@ async def main():
     save_chart(hourly, args.output_dir)
 
     print_section("2. Agents")
-    model_client, embed = create_clients()
+    chat_model_client, embed = create_clients()
 
     try:
         retrieve_personalized_tips = make_retrieve_personalized_tips(summary, embed)
-        team = create_team(model_client, retrieve_personalized_tips)
+        team = create_team(chat_model_client, retrieve_personalized_tips)
 
         result = await run_query(team)
     finally:
-        await model_client.close()
+        await chat_model_client.close()
 
     print_section("Result")
-    answered = result is not None and result.messages and result.messages[-1].source == "PersonalizedResponderAgent"
     print(f"Stop reason: {result.stop_reason if result else 'no result'}")
 
-    if not answered:
-        print("FINISHED WITH ERRORS: the PersonalizedResponderAgent did not answer.")
+    if not responder_answered(result):
+        print(f"FINISHED WITH ERRORS: the {RESPONDER_AGENT_NAME} did not answer.")
         sys.exit(1)
 
-    print("COMPLETED: the PersonalizedResponderAgent answered.")
+    print(f"COMPLETED: the {RESPONDER_AGENT_NAME} answered.")
 
 
 if __name__ == "__main__":

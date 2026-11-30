@@ -54,6 +54,7 @@ from workshop_utils.settings import load_env
 COGNITIVE_SERVICES_SCOPE = "https://cognitiveservices.azure.com/.default"
 USER_QUERY = "I'm very busy but want to stay fit. What quick exercises can I do?"
 TOP_TIPS = 3
+RESPONDER_AGENT_NAME = "ResponderAgent"
 RETRIEVER_SYSTEM_MESSAGE = (
     "You are a smart retrieval agent. Your task is to fetch relevant fitness "
     "and health tips for the user's question. Call the tool 'retrieve_tips' "
@@ -157,14 +158,14 @@ def create_clients():
     print(f"Chat deployment:       {deployment} (API version {api_version})")
     print(f"Embedding deployment:  {embedding_deployment}")
 
-    model_client = AzureOpenAIChatCompletionClient(
+    chat_model_client = AzureOpenAIChatCompletionClient(
         azure_deployment=deployment,
         model=deployment,  # AutoGen looks up the model's capabilities (e.g. tool calling) by this name
         azure_endpoint=endpoint,
         api_version=api_version,
         azure_ad_token_provider=token_provider,
     )
-    openai_client = AzureOpenAI(
+    embedding_client = AzureOpenAI(
         azure_endpoint=endpoint,
         api_version=api_version,
         azure_ad_token_provider=token_provider,
@@ -176,30 +177,30 @@ def create_clients():
             f"the vectors of {len(texts)} text(s), starting with: {texts[0][:60]}"
         )
 
-        response = openai_client.embeddings.create(model=embedding_deployment, input=texts)
+        response = embedding_client.embeddings.create(model=embedding_deployment, input=texts)
         return [item.embedding for item in response.data]
 
-    return model_client, embed
+    return chat_model_client, embed
 
 
-def create_team(model_client, retrieve_tips):
+def create_team(chat_model_client, retrieve_tips):
     retriever = AssistantAgent(
         name="RetrieverAgent",
         system_message=RETRIEVER_SYSTEM_MESSAGE,
-        model_client=model_client,
+        model_client=chat_model_client,
         tools=[retrieve_tips],
         reflect_on_tool_use=False,  # pass the retrieved tips on word for word
     )
 
     responder = AssistantAgent(
-        name="ResponderAgent",
+        name=RESPONDER_AGENT_NAME,
         system_message=RESPONDER_SYSTEM_MESSAGE,
-        model_client=model_client,
+        model_client=chat_model_client,
     )
 
     # Stop as soon as the responder has answered; MaxMessageTermination is a safety
     # limit.
-    termination = SourceMatchTermination(["ResponderAgent"]) | MaxMessageTermination(8)
+    termination = SourceMatchTermination([RESPONDER_AGENT_NAME]) | MaxMessageTermination(8)
 
     return RoundRobinGroupChat([retriever, responder], termination_condition=termination)
 
@@ -241,28 +242,41 @@ async def run_query(team):
     return result
 
 
+def responder_answered(result):
+    """Return whether the ResponderAgent wrote the last message of the run.
+
+    - SourceMatchTermination stops the team as soon as the ResponderAgent speaks, so
+      its message is the last one when the run went as planned.
+    - Another agent spoke last when MaxMessageTermination(8) stopped the run first;
+      result is None when the stream ended without a TaskResult.
+    """
+    if result is None or not result.messages:
+        return False
+
+    return result.messages[-1].source == RESPONDER_AGENT_NAME
+
+
 async def main():
     print_section("AUTOGEN MULTI-AGENT RAG")
     load_environment()
-    model_client, embed = create_clients()
+    chat_model_client, embed = create_clients()
 
     try:
-        team = create_team(model_client, make_retrieve_tips(embed))
+        team = create_team(chat_model_client, make_retrieve_tips(embed))
 
         print_section("Query")
         result = await run_query(team)
     finally:
-        await model_client.close()
+        await chat_model_client.close()
 
     print_section("Result")
-    answered = result is not None and result.messages and result.messages[-1].source == "ResponderAgent"
     print(f"Stop reason: {result.stop_reason if result else 'no result'}")
 
-    if not answered:
-        print("FINISHED WITH ERRORS: the ResponderAgent did not answer.")
+    if not responder_answered(result):
+        print(f"FINISHED WITH ERRORS: the {RESPONDER_AGENT_NAME} did not answer.")
         sys.exit(1)
 
-    print("COMPLETED: the ResponderAgent answered.")
+    print(f"COMPLETED: the {RESPONDER_AGENT_NAME} answered.")
 
 
 if __name__ == "__main__":
