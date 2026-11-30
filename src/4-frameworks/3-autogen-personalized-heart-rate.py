@@ -317,6 +317,8 @@ async def run_query(team):
     async for item in team.run_stream(task=USER_QUERY):
         if isinstance(item, TaskResult):
             result = item
+            # TaskResult is the last item; keep looping (not break) so the stream ends
+            # and AutoGen finishes its cleanup.
             continue
 
         usage = getattr(item, "models_usage", None)
