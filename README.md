@@ -102,7 +102,7 @@ flowchart LR
 | Agent SDKs | `azure-ai-projects` 1.x with `azure-ai-agents` (classic agents API); `azure-ai-projects` 2.x (new agents API, Responses API) |
 | Models and search | `openai` (Azure OpenAI v1 endpoint), `azure-search-documents`, Cohere `embed-v-4-0` over REST |
 | Quality | `azure-ai-evaluation` (evaluators, attack simulators), OpenTelemetry with `azure-monitor-opentelemetry` |
-| Frameworks | Semantic Kernel, AutoGen, as in Microsoft's workshop. Microsoft now names [Agent Framework](https://learn.microsoft.com/agent-framework/overview/) as the successor to both (checked November 2026); the Semantic Kernel agent is also rebuilt on it. |
+| Frameworks | Semantic Kernel, AutoGen, as in Microsoft's workshop. Microsoft now names [Agent Framework](https://learn.microsoft.com/agent-framework/overview/) as the successor to both (checked November 2026); the Semantic Kernel agent and the AutoGen RAG agents are also rebuilt on it. |
 | MCP | the Azure Functions MCP extension (`azure-functions`, `@app.mcp_tool()`) for the server; the `mcp` Python SDK for the test client |
 | Sign-in and tooling | `azure-identity` (Microsoft Entra ID), uv, ruff |
 
@@ -140,6 +140,7 @@ Microsoft's original notebook, what each script cleans up and the generated imag
 | [Semantic Kernel agent](src/4-frameworks/1-rag-sk-agents-aisearch.py) | `AzureAIAgent` with a `@kernel_function` price plugin | [output](sample-output/1-rag-sk-agents-aisearch.py-output-20261115-143041.txt) |
 | [Agent Framework agent](src/4-frameworks/1-rag-agent-framework-aisearch.py) (new) | the same assistant on Microsoft Agent Framework: `Agent` on `FoundryChatClient` (Responses API), a plain function as the price tool, a chat middleware that prints the tool calls | [output](sample-output/1-rag-agent-framework-aisearch.py-output-20261122-013300.txt) |
 | [AutoGen multi-agent RAG](src/4-frameworks/2-autogen-multi-agent-rag.py) | retriever and responder agents, embedding search over tips | [output](sample-output/2-autogen-multi-agent-rag.py-output-20261101-215641.txt) |
+| [Agent Framework multi-agent RAG](src/4-frameworks/2-agent-framework-multi-agent-rag.py) (new) | the AutoGen RAG lab's two agents as an Agent Framework `SequentialBuilder` workflow; a function middleware passes the retrieved tips on word for word | [output](sample-output/2-agent-framework-multi-agent-rag.py-output-20261202-164428.txt) |
 | [AutoGen wellness agents](src/4-frameworks/3-autogen-personalized-heart-rate.py) | heart-rate summary from sample wearable data, then two agents plan workouts; not medical advice | [output](sample-output/3-autogen-personalized-heart-rate.py-output-20261115-145925.txt) |
 
 ## Model choice

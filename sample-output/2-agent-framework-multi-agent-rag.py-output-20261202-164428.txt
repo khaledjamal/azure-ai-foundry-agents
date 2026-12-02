@@ -1,0 +1,682 @@
+Sample output of src/4-frameworks/2-agent-framework-multi-agent-rag.py
+Run on 2026-12-02 16:44 with: ../../.venv-agent-framework/bin/python src/4-frameworks/2-agent-framework-multi-agent-rag.py
+Real endpoints, resource names and GUIDs are replaced with placeholders such as <resource-name> and <id>; agent, thread and message IDs are kept.
+--------------------------------------------------------------------------------
+
+================================================================================
+AGENT FRAMEWORK MULTI-AGENT RAG
+================================================================================
+Loaded .env from: .env
+Foundry project endpoint: https://<resource-name>.services.ai.azure.com/api/projects/<project-name>
+Chat model:               gpt-4o-mini
+Azure OpenAI endpoint:    https://<resource-name>.openai.azure.com/
+Embedding deployment:     text-embedding-3-small (API version 2024-08-01-preview)
+
+>>> Ask the Azure OpenAI embedding model text-embedding-3-small for the vectors of 5 text(s), starting with: Do a 10-minute HIIT workout to boost your metabolism.
+
+--- OUTBOUND REQUEST #1 ---
+> POST https://<resource-name>.openai.azure.com/openai/deployments/text-embedding-3-small/embeddings?api-version=2024-08-01-preview
+> Host: <resource-name>.openai.azure.com
+> Accept-Encoding: gzip, deflate
+> Connection: keep-alive
+> accept: application/json
+> content-type: application/json
+> user-agent: AzureOpenAI/Python 3.57.0
+> x-stainless-lang: python
+> x-stainless-package-version: 3.57.0
+> x-stainless-os: Linux
+> x-stainless-arch: x64
+> x-stainless-runtime: CPython
+> x-stainless-runtime-version: 3.13.16
+> x-stainless-async: false
+> authorization: Bearer <redacted>
+> x-stainless-retry-count: 0
+> x-stainless-read-timeout: 600
+> Content-Length: 389
+>
+{
+  "model": "text-embedding-3-small",
+  "input": [
+    "Do a 10-minute HIIT workout to boost your metabolism.",
+    "Take a brisk 15-minute walk to clear your mind and improve circulation.",
+    "Stretch for 5 minutes every hour if you're sitting at a desk.",
+    "Incorporate strength training twice a week for overall fitness.",
+    "Drink water regularly to stay hydrated during workouts."
+  ],
+  "encoding_format": "base64"
+}
+
+--- OUTBOUND RESPONSE #1 ---
+< 200 OK
+< Content-Length: 41306
+< Content-Type: application/json
+< Date: Wed, 02 Dec 2026 12:44:33 GMT
+< Server: istio-envoy
+< Vary: Origin
+< apim-request-id: <id>
+< Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+< X-Content-Type-Options: nosniff
+< x-ms-region: East US 2
+< x-ratelimit-remaining-tokens: 149922
+< x-ratelimit-limit-tokens: 150000
+< azureml-model-session: d20261114040313-4ee5d92b
+< x-ms-served-model: text-embedding-3-small-1
+< x-request-id: <id>
+< x-http2-stream-id: 125
+< x-ms-client-request-id: Not-Set
+< x-ms-deployment-name: text-embedding-3-small
+<
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "embedding",
+      "embedding": "AIDbvAAgtjwAoFi8AGAFvQCAOr0AoNw7AEDlvAAg9zwAgFY9AGAnvQAAebsAgOS7AEDevACAJzsA4AM9...(8192 characters)",
+      "index": 0
+    },
+    {
+      "object": "embedding",
+      "embedding": "AMDWOwDART0AAH69AECQOwBAkL0AoKa6ACCAvQBgRLwAoKc8AECOPQBgwzwAAE49AEAZPADgrzwA4Hg9...(8192 characters)",
+      "index": 1
+    },
+    {
+      "object": "embedding",
+      "embedding": "AMAjvQDgSj0AQD27AEDnOwAghDsAwAW7AEBbuwCgQzwAgAQ9AODGPABgjrsAgGA8AMBqPAAAmbwAAG89...(8192 characters)",
+      "index": 2
+    },
+    {
+      "object": "embedding",
+      "embedding": "AIAkPQDgMT0AQIM9AIBduwCghbsAYJg9AAAjOwAAVz0A4IU9AAA/PQCACTsAwBM8AAALPQCAfbwAQA89...(8192 characters)",
+      "index": 3
+    },
+    {
+      "object": "embedding",
+      "embedding": "ACDePAAgaj0AYCm9AIAEPABAe7wAYCU9AGCEOwBA6TwAQFq8AODZPABASzwAYGI9ACA0vABAcLoAYOg8...(8192 characters)",
+      "index": 4
+    }
+  ],
+  "model": "text-embedding-3-small",
+  "usage": {
+    "prompt_tokens": 64,
+    "total_tokens": 64
+  }
+}
+Embedded 5 health tips.
+
+================================================================================
+Query
+================================================================================
+user: I'm very busy but want to stay fit. What quick exercises can I do?
+
+>>> Run workflow.run(), in which Agent Framework makes the Responses API calls of both agents, and the retrieve_tips tool makes one embedding call: each is described just before it in this log.
+
+>>> workflow.run(): Agent Framework calls the model through the Responses API of the Foundry project: RetrieverAgent chooses its tool call, then ResponderAgent writes the answer.
+
+--- OUTBOUND REQUEST #2 ---
+> POST https://<resource-name>.services.ai.azure.com/api/projects/<project-name>/openai/v1/responses
+> Host: <resource-name>.services.ai.azure.com
+> Accept-Encoding: gzip, deflate
+> Connection: keep-alive
+> authorization: Bearer <redacted>
+> accept: application/json
+> content-type: application/json
+> user-agent: AIProjectClient AsyncOpenAI/Python 3.57.0
+> x-stainless-lang: python
+> x-stainless-package-version: 3.57.0
+> x-stainless-os: Linux
+> x-stainless-arch: x64
+> x-stainless-runtime: CPython
+> x-stainless-runtime-version: 3.13.16
+> x-stainless-async: async:asyncio
+> x-stainless-raw-response: true
+> x-stainless-retry-count: 0
+> x-stainless-read-timeout: 600
+> Content-Length: 721
+>
+{
+  "model": "gpt-4o-mini",
+  "stream": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "I'm very busy but want to stay fit. What quick exercises can I do?"
+        }
+      ]
+    }
+  ],
+  "instructions": "You are a smart retrieval agent. Your task is to fetch relevant fitness and health tips for the user's question. Call the tool 'retrieve_tips' once with the user's question.",
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "name": "retrieve_tips",
+      "parameters": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "retrieve_tips_input",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "strict": false,
+      "type": "function",
+      "description": "Return the health tips closest in meaning to the user's question."
+    }
+  ]
+}
+
+--- OUTBOUND RESPONSE #2 ---
+< 200 OK
+< Content-Type: application/json
+< Date: Wed, 02 Dec 2026 12:44:37 GMT
+< Server: istio-envoy
+< Access-Control-Expose-Headers: Operation-Location,Location,Apim-Request-Id,x-agent-session-id,x-agent-invocation-id
+< Content-Encoding: gzip
+< Transfer-Encoding: chunked
+< Vary: Origin,Accept-Encoding
+< request-context: appId=
+< x-ms-response-type: standard
+< x-request-id: <id>
+< x-ms-aoai-configured-data-retention-days: 30
+< skip-error-remapping: true
+< openai-client-partition-id: <id>
+< azureml-internal-forward-count: 1
+< x-ms-is-spilled-over: false
+< x-ratelimit-key: gpt-4o-mini
+< x-ratelimit-remaining-requests: 1999
+< x-ratelimit-reset-requests: 0
+< x-ratelimit-limit-requests: 2000
+< x-ratelimit-renewalperiod-requests: 60
+< x-ratelimit-abusepenalty-active: False
+< x-ratelimit-remaining-tokens: 199941
+< x-ratelimit-reset-tokens: 0
+< x-ratelimit-limit-tokens: 200000
+< x-ratelimit-renewalperiod-tokens: 60
+< azureai-fe-is-streaming: False
+< azureai-fe-offer-type: paygo
+< x-ms-served-model: gpt-4o-mini-2024-07-18
+< openai-version: 2020-10-01
+< openai-organization: <id>
+< openai-project: <id>
+< openai-processing-ms: 1176
+< azureml-served-by-cluster: hyena-eastus2-02,hyena-eastus2-04
+< api-supported-versions: 1.0,2025-05-15-preview,2025-11-15-preview
+< apim-request-id: <id>
+< Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+< X-Content-Type-Options: nosniff
+< x-ms-region: East US 2
+<
+{
+  "metadata": {},
+  "top_logprobs": 0,
+  "temperature": 1,
+  "top_p": 1,
+  "service_tier": "default",
+  "prompt_cache_retention": "in_memory",
+  "model": "gpt-4o-mini",
+  "reasoning": {
+    "context": null
+  },
+  "background": false,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tools": [
+    {
+      "type": "function",
+      "output_schema": null,
+      "name": "retrieve_tips",
+      "description": "Return the health tips closest in meaning to the user's question.",
+      "parameters": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "retrieve_tips_input",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "strict": false
+    }
+  ],
+  "tool_choice": "auto",
+  "truncation": "disabled",
+  "id": "resp_0bb137804a2404cf006b1012b5cf488193ae41f67358ea67c0",
+  "object": "response",
+  "status": "completed",
+  "created_at": 1796215477,
+  "completed_at": 1796215478,
+  "error": null,
+  "incomplete_details": null,
+  "output": [
+    {
+      "type": "function_call",
+      "id": "fc_0bb137804a2404cf006b1012b6780c8193a01eb3ab92f21072",
+      "response_id": "resp_0bb137804a2404cf006b1012b5cf488193ae41f67358ea67c0",
+      "call_id": "call_XWpC95Ucg5QdIWlFDQ5FZRdC",
+      "name": "retrieve_tips",
+      "arguments": "{\"query\":\"quick exercises for busy people\"}",
+      "status": "completed"
+    }
+  ],
+  "instructions": "You are a smart retrieval agent. Your task is to fetch relevant fitness and health tips for the user's question. Call the tool 'retrieve_tips' once with the user's question.",
+  "usage": {
+    "input_tokens": 109,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+    },
+    "output_tokens": 20,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 129
+  },
+  "parallel_tool_calls": true,
+  "agent_reference": null,
+  "content_filters": [
+    {
+      "blocked": false,
+      "source_type": "prompt",
+      "content_filter_results": {
+        "sexual": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "hate": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "violence": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "self_harm": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "jailbreak": {
+          "filtered": false,
+          "detected": false
+        }
+      },
+      "content_filter_raw": [],
+      "content_filter_offsets": {
+        "start_offset": 0,
+        "end_offset": 307,
+        "check_offset": 0
+      }
+    },
+    {
+      "blocked": false,
+      "source_type": "completion",
+      "content_filter_results": {
+        "sexual": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "hate": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "violence": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "self_harm": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "protected_material_text": {
+          "filtered": false,
+          "detected": false
+        },
+        "protected_material_code": {
+          "filtered": false,
+          "detected": false
+        }
+      },
+      "content_filter_raw": [],
+      "content_filter_offsets": {
+        "start_offset": 0,
+        "end_offset": 43,
+        "check_offset": 0
+      }
+    }
+  ]
+}
+
+>>> Ask the Azure OpenAI embedding model text-embedding-3-small for the vectors of 1 text(s), starting with: quick exercises for busy people
+
+--- OUTBOUND REQUEST #3 ---
+> POST https://<resource-name>.openai.azure.com/openai/deployments/text-embedding-3-small/embeddings?api-version=2024-08-01-preview
+> Host: <resource-name>.openai.azure.com
+> Accept-Encoding: gzip, deflate
+> Connection: keep-alive
+> accept: application/json
+> content-type: application/json
+> user-agent: AzureOpenAI/Python 3.57.0
+> x-stainless-lang: python
+> x-stainless-package-version: 3.57.0
+> x-stainless-os: Linux
+> x-stainless-arch: x64
+> x-stainless-runtime: CPython
+> x-stainless-runtime-version: 3.13.16
+> x-stainless-async: false
+> authorization: Bearer <redacted>
+> x-stainless-retry-count: 0
+> x-stainless-read-timeout: 600
+> Content-Length: 105
+>
+{
+  "model": "text-embedding-3-small",
+  "input": [
+    "quick exercises for busy people"
+  ],
+  "encoding_format": "base64"
+}
+
+--- OUTBOUND RESPONSE #3 ---
+< 200 OK
+< Content-Length: 8344
+< Content-Type: application/json
+< Date: Wed, 02 Dec 2026 12:44:38 GMT
+< Server: istio-envoy
+< Vary: Origin
+< apim-request-id: <id>
+< Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+< X-Content-Type-Options: nosniff
+< x-ms-region: East US 2
+< x-ratelimit-remaining-tokens: 149914
+< x-ratelimit-limit-tokens: 150000
+< azureml-model-session: d20261112031329-2bd52e52
+< x-ms-served-model: text-embedding-3-small-1
+< x-request-id: <id>
+< x-http2-stream-id: 969
+< x-ms-client-request-id: Not-Set
+< x-ms-deployment-name: text-embedding-3-small
+<
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "embedding",
+      "embedding": "AMA2vQCAPD0AAPW7AGA9vQAgOr0AwEC8AKANvQAAiD0AwAk9AMD+OwDgVDwAYIC8AAACPQAgpDwAAM07...(8192 characters)",
+      "index": 0
+    }
+  ],
+  "model": "text-embedding-3-small",
+  "usage": {
+    "prompt_tokens": 5,
+    "total_tokens": 5
+  }
+}
+  [tool] retrieve_tips(query='quick exercises for busy people') similarity: tip2 0.45, tip3 0.42, tip1 0.42, tip4 0.29, tip5 0.28
+
+>>> workflow.run(): Agent Framework calls the model through the Responses API of the Foundry project: RetrieverAgent chooses its tool call, then ResponderAgent writes the answer.
+
+--- OUTBOUND REQUEST #4 ---
+> POST https://<resource-name>.services.ai.azure.com/api/projects/<project-name>/openai/v1/responses
+> Host: <resource-name>.services.ai.azure.com
+> Accept-Encoding: gzip, deflate
+> Connection: keep-alive
+> authorization: Bearer <redacted>
+> accept: application/json
+> content-type: application/json
+> user-agent: AIProjectClient AsyncOpenAI/Python 3.57.0
+> x-stainless-lang: python
+> x-stainless-package-version: 3.57.0
+> x-stainless-os: Linux
+> x-stainless-arch: x64
+> x-stainless-runtime: CPython
+> x-stainless-runtime-version: 3.13.16
+> x-stainless-async: async:asyncio
+> x-stainless-raw-response: true
+> x-stainless-retry-count: 0
+> x-stainless-read-timeout: 600
+> Content-Length: 1076
+>
+{
+  "model": "gpt-4o-mini",
+  "stream": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "I'm very busy but want to stay fit. What quick exercises can I do?"
+        }
+      ]
+    },
+    {
+      "call_id": "call_XWpC95Ucg5QdIWlFDQ5FZRdC",
+      "id": "fc_0bb137804a2404cf006b1012b6780c8193a01eb3ab92f21072",
+      "type": "function_call",
+      "name": "retrieve_tips",
+      "arguments": "{\"query\":\"quick exercises for busy people\"}",
+      "status": "completed"
+    },
+    {
+      "call_id": "call_XWpC95Ucg5QdIWlFDQ5FZRdC",
+      "type": "function_call_output",
+      "output": "Source: Health Coach => Take a brisk 15-minute walk to clear your mind and improve circulation.\nSource: Wellness Expert => Stretch for 5 minutes every hour if you're sitting at a desk.\nSource: Fitness Guru => Do a 10-minute HIIT workout to boost your metabolism."
+    }
+  ],
+  "instructions": "You are a friendly fitness coach. Craft a fun and engaging response to the user's question using only the health tips the RetrieverAgent provided, and name each tip's source. Do not add exercises, tips or facts that are not in those tips. Say briefly that this is not medical advice."
+}
+
+--- OUTBOUND RESPONSE #4 ---
+< 200 OK
+< Content-Type: application/json
+< Date: Wed, 02 Dec 2026 12:44:39 GMT
+< Server: istio-envoy
+< Access-Control-Expose-Headers: Operation-Location,Location,Apim-Request-Id,x-agent-session-id,x-agent-invocation-id
+< Content-Encoding: gzip
+< Transfer-Encoding: chunked
+< Vary: Origin,Accept-Encoding
+< request-context: appId=
+< x-ms-response-type: standard
+< x-request-id: <id>
+< x-ms-aoai-configured-data-retention-days: 30
+< skip-error-remapping: true
+< openai-client-partition-id: <id>
+< azureml-internal-forward-count: 1
+< x-ms-is-spilled-over: false
+< x-ratelimit-key: gpt-4o-mini
+< x-ratelimit-remaining-requests: 1999
+< x-ratelimit-reset-requests: 0
+< x-ratelimit-limit-requests: 2000
+< x-ratelimit-renewalperiod-requests: 60
+< x-ratelimit-abusepenalty-active: False
+< x-ratelimit-remaining-tokens: 199837
+< x-ratelimit-reset-tokens: 0
+< x-ratelimit-limit-tokens: 200000
+< x-ratelimit-renewalperiod-tokens: 60
+< azureai-fe-is-streaming: False
+< azureai-fe-offer-type: paygo
+< x-ms-served-model: gpt-4o-mini-2024-07-18
+< openai-version: 2020-10-01
+< openai-organization: <id>
+< openai-project: <id>
+< openai-processing-ms: 1651
+< azureml-served-by-cluster: hyena-eastus2-04,hyena-eastus2-04
+< api-supported-versions: 1.0,2025-05-15-preview,2025-11-15-preview
+< apim-request-id: <id>
+< Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+< X-Content-Type-Options: nosniff
+< x-ms-region: East US 2
+<
+{
+  "metadata": {},
+  "top_logprobs": 0,
+  "temperature": 1,
+  "top_p": 1,
+  "service_tier": "default",
+  "prompt_cache_retention": "in_memory",
+  "model": "gpt-4o-mini",
+  "reasoning": {
+    "context": null
+  },
+  "background": false,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tools": [],
+  "tool_choice": "auto",
+  "truncation": "disabled",
+  "id": "resp_0bb137804a2404cf006b1012b7c26c81939fcec57806fad0a6",
+  "object": "response",
+  "status": "completed",
+  "created_at": 1796215479,
+  "completed_at": 1796215481,
+  "error": null,
+  "incomplete_details": null,
+  "output": [
+    {
+      "type": "message",
+      "id": "msg_0bb137804a2404cf006b1012b80e4c8193806eaef85094e238",
+      "response_id": "resp_0bb137804a2404cf006b1012b7c26c81939fcec57806fad0a6",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Hey there! Staying fit when you're busy is totally doable! Here are some quick tips to keep you moving:\n\n1. **Brisk 15-Minute Walk**: Take a quick stroll to clear your mind and boost circulation. Who doesn’t love a bit of fresh air? (Source: Health Coach)\n\n2. **Stretch for 5 Minutes Every Hour**: If you're sitting at a desk, take a break to stretch those muscles! It's a great way to recharge. (Source: Wellness Expert)\n\n3. **10-Minute HIIT Workout**: This high-intensity interval training can rev up your metabolism in no time! Perfect for those fast-paced days. (Source: Fitness Guru)\n\nRemember, these tips are all about fitting fitness into your busy life. This is not medical advice, just friendly guidance! Keep moving! 💪😁",
+          "annotations": [],
+          "logprobs": []
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": "You are a friendly fitness coach. Craft a fun and engaging response to the user's question using only the health tips the RetrieverAgent provided, and name each tip's source. Do not add exercises, tips or facts that are not in those tips. Say briefly that this is not medical advice.",
+  "usage": {
+    "input_tokens": 171,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+    },
+    "output_tokens": 172,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 343
+  },
+  "parallel_tool_calls": true,
+  "agent_reference": null,
+  "content_filters": [
+    {
+      "blocked": false,
+      "source_type": "prompt",
+      "content_filter_results": {
+        "sexual": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "hate": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "violence": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "self_harm": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "jailbreak": {
+          "filtered": false,
+          "detected": false
+        }
+      },
+      "content_filter_raw": [],
+      "content_filter_offsets": {
+        "start_offset": 0,
+        "end_offset": 811,
+        "check_offset": 0
+      }
+    },
+    {
+      "blocked": false,
+      "source_type": "completion",
+      "content_filter_results": {
+        "sexual": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "hate": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "violence": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "self_harm": {
+          "filtered": false,
+          "severity": "safe"
+        },
+        "protected_material_text": {
+          "filtered": false,
+          "detected": false
+        },
+        "protected_material_code": {
+          "filtered": false,
+          "detected": false
+        }
+      },
+      "content_filter_raw": [],
+      "content_filter_offsets": {
+        "start_offset": 0,
+        "end_offset": 731,
+        "check_offset": 0
+      }
+    }
+  ]
+}
+
+RetrieverAgent -> tool call: retrieve_tips({"query":"quick exercises for busy people"})
+RetrieverAgent <- tool result:
+Source: Health Coach => Take a brisk 15-minute walk to clear your mind and improve circulation.
+Source: Wellness Expert => Stretch for 5 minutes every hour if you're sitting at a desk.
+Source: Fitness Guru => Do a 10-minute HIIT workout to boost your metabolism.
+
+ResponderAgent:
+Hey there! Staying fit when you're busy is totally doable! Here are some quick tips to keep you moving:
+
+1. **Brisk 15-Minute Walk**: Take a quick stroll to clear your mind and boost circulation. Who doesn’t love a bit of fresh air? (Source: Health Coach)
+
+2. **Stretch for 5 Minutes Every Hour**: If you're sitting at a desk, take a break to stretch those muscles! It's a great way to recharge. (Source: Wellness Expert)
+
+3. **10-Minute HIIT Workout**: This high-intensity interval training can rev up your metabolism in no time! Perfect for those fast-paced days. (Source: Fitness Guru)
+
+Remember, these tips are all about fitting fitness into your busy life. This is not medical advice, just friendly guidance! Keep moving! 💪😁
+
+(chat tokens: input 280, output 192)
+
+================================================================================
+Result
+================================================================================
+COMPLETED: the ResponderAgent answered.
