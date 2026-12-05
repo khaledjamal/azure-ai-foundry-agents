@@ -262,7 +262,8 @@ async def main():
     chat_model_client, embed = create_clients()
 
     try:
-        team = create_team(chat_model_client, make_retrieve_tips(embed))
+        retrieve_tips = make_retrieve_tips(embed)
+        team = create_team(chat_model_client, retrieve_tips)
 
         print_section("Query")
         result = await run_query(team)
